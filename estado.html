@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Valpalmas · estado de la web</title>
+<!-- Esta página está en GitHub Pages, fuera de Cloudflare, para que funcione aunque valpalmas.com no cargue.
+     Junta tres comprobaciones: tu conexión (aquí, en tu navegador), el servidor y el bloqueo de LaLiga (las
+     dos últimas las hace GitHub cada 10 min: .github/estado/comprobar.py, guardadas en la rama «estado»). -->
+<style>
+  :root { --tinta: #2e261d; --papel: #f6efe2; --suave: #7a6b58; --bien: #3d7a3a; --aviso: #b7791f; --mal: #c8302c; --gris: #b9ae9c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: var(--tinta); background: #efe6d6; }
+  header { background: var(--tinta); color: var(--papel); padding: 12px 16px; }
+  header h1 { font-size: 17px; margin: 0; }
+  main { max-width: 760px; margin: 0 auto; padding: 14px 12px 50px; }
+  .caja { background: #fff; border-radius: 12px; padding: 12px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.08); margin-bottom: 12px; }
+  .veredicto { display: flex; gap: 12px; align-items: flex-start; font-size: 17px; }
+  .veredicto .icono { font-size: 30px; line-height: 1; }
+  .veredicto b { display: block; font-size: 19px; margin-bottom: 2px; }
+  .veredicto small { color: var(--suave); font-size: 14px; }
+  h2 { font-size: 15px; margin: 0 0 2px; }
+  .sub { color: var(--suave); font-size: 12.5px; margin-bottom: 8px; }
+  .fila { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid #f0e8da; font-size: 14px; }
+  .fila:first-of-type { border-top: 0; }
+  .fila .nombre { flex: 1; min-width: 0; }
+  .fila .dato { color: var(--suave); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
+  .marca { font-size: 12.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; white-space: nowrap; flex: none; }
+  .marca.bien { background: #d7ead2; color: #234d21; } .marca.aviso { background: #f6e3bf; color: #6b4510; }
+  .marca.mal { background: #f3c9c3; color: #7a1714; } .marca.gris { background: #ece5d8; color: var(--suave); }
+  .tira { display: flex; gap: 1px; height: 26px; margin-top: 6px; }
+  .tira i { flex: 1; border-radius: 2px; background: var(--gris); }
+  .tira i.bien { background: var(--bien); } .tira i.aviso { background: var(--aviso); } .tira i.mal { background: var(--mal); }
+  .ejes { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--suave); margin-top: 3px; }
+  .leyenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--suave); margin-top: 6px; }
+  .leyenda span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+  .pie { font-size: 12.5px; color: var(--suave); }
+  .pie a { color: var(--suave); }
+  code { font-size: 12px; }
+</style>
+</head>
+<body>
+<header><h1>Valpalmas · estado de la web</h1></header>
+<main>
+  <div class="caja veredicto" id="veredicto"><span class="icono">⏳</span><div><b>Comprobando…</b><small>Un momento.</small></div></div>
+  <div class="caja" id="tu"></div>
+  <div class="caja" id="servidor"></div>
+  <div class="caja" id="laliga"></div>
+  <div class="caja" id="historial"></div>
+  <p class="pie">
+    Esta página no está en Cloudflare (está en GitHub), así que se abre aunque valpalmas.com no cargue.
+    «Tu conexión» se comprueba desde tu móvil u ordenador cada 30 s. El servidor y el bloqueo, desde los
+    servidores de GitHub (fuera de España) cada 10 min más o menos. El bloqueo de LaLiga sale de las listas
+    públicas de <a href="https://hayahora.futbol/" rel="noopener">hayahora.futbol</a>.
+  </p>
+</main>
+<script>
+  // Direcciones. En local (para probar la página) se pueden cambiar con ?web=…&datos=…
+  const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname), P = new URLSearchParams(location.search);
+  const WEB = (LOCAL && P.get('web')) || 'https://valpalmas.com';
+  const DATOS = (LOCAL && P.get('datos')) || 'https://raw.githubusercontent.com/javisanxe/valpalmas/estado/estado.json';
+  const OPERADORES = { movistar: 'Movistar', vodafone: 'Vodafone', orange: 'Orange', digi: 'DIGI', masmovil: 'MásMóvil' };
+  const $ = (s) => document.querySelector(s);
+  function el(tag, props = {}, ...hijos) {
+    const e = document.createElement(tag);
+    Object.assign(e, props);
+    for (const h of hijos) if (h != null) e.append(h);
+    return e;
+  }
+  const marca = (clase, texto) => el('span', { className: 'marca ' + clase, textContent: texto });
+  const fila = (nombre, m, dato) => el('div', { className: 'fila' }, el('span', { className: 'nombre', textContent: nombre }), dato ? el('span', { className: 'dato', textContent: dato }) : null, m);
+  const hora = (t) => new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  const hace = (t) => { const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 1 ? 'hace menos de 1 min' : m < 60 ? 'hace ' + m + ' min' : 'hace ' + Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
+
+  // 1. Tu conexión: ¿llega este navegador a valpalmas.com y a su API?
+  let tu = null;
+  async function probar(url, opciones) {
+    const ctl = new AbortController(), t0 = performance.now(), plazo = setTimeout(() => ctl.abort(), 10000);
+    try {
+      const r = await fetch(url, { cache: 'no-store', signal: ctl.signal, ...opciones });
+      return { ok: true, r, ms: Math.round(performance.now() - t0) };
+    } catch { return { ok: false, ms: Math.round(performance.now() - t0) }; }
+    finally { clearTimeout(plazo); }
+  }
+  async function comprobarTu() {
+    const [web, api] = await Promise.all([
+      probar(WEB + '/?estado=' + Date.now(), { mode: 'no-cors' }), // la portada (solo saber si llega)
+      probar(WEB + '/api/salud'),
+    ]);
+    let apiOk = false;
+    if (api.ok) { try { apiOk = (await api.r.json()).bd === 'ok'; } catch { /* respuesta rara */ } }
+    tu = { web: web.ok, webMs: web.ms, api: apiOk, apiMs: api.ms, t: Date.now() };
+    pintar();
+  }
+
+  // 2 y 3. Lo que ha visto GitHub (servidor y bloqueo de LaLiga)
+  let gh = null, ghError = false;
+  async function cargarDatos() {
+    try {
+      const r = await fetch(DATOS + (DATOS.startsWith('http') ? '?t=' + Math.floor(Date.now() / 60000) : ''), { cache: 'no-store' });
+      gh = await r.json(); ghError = false;
+    } catch { ghError = true; }
+    pintar();
+  }
+
+  function veredicto() {
+    if (!tu) return ['⏳', 'Comprobando…', 'Un momento.'];
+    const viejo = gh && Date.now() - new Date(gh.t) > 45 * 60000;
+    const servidorBien = gh && !viejo ? gh.servidor.web.ok && gh.servidor.api.ok : null;
+    const liga = gh && !viejo ? gh.laliga : null;
+    const bloqueando = liga && liga.activo ? Object.entries(liga.operadores).filter(([, o]) => o.bloqueadas).map(([k]) => OPERADORES[k] || k) : [];
+    const afectan = liga && liga.nos_afecta ? Object.entries(liga.operadores).filter(([, o]) => o.nuestras && o.nuestras.length).map(([k]) => OPERADORES[k] || k) : [];
+    if (servidorBien === false && gh.caida) return ['❌', 'La web está caída', 'Falla en el propio servidor, no es cosa de tu conexión. Desde fuera de España tampoco responde.'];
+    if (!tu.web) {
+      if (liga && liga.activo) return ['⚠️', 'La web funciona, pero tu operador la está bloqueando', 'Hay bloqueo de LaLiga ahora mismo (' + (afectan.length ? afectan : bloqueando).join(', ') + '). Prueba con otra conexión (wifi o datos de otro operador). Se levanta al acabar el partido.'];
+      if (servidorBien) return ['⚠️', 'La web funciona, pero no llega a tu conexión', 'Desde fuera de España responde bien y no consta bloqueo de LaLiga. Prueba con datos móviles u otra wifi.'];
+      return ['❌', 'Desde aquí no se llega a valpalmas.com', 'Y no hay datos recientes del servidor para saber si es la web o tu conexión.'];
+    }
+    if (!tu.api) return ['⚠️', 'La web carga, pero la API no responde', 'Se puede pasear, pero el tablón, los cartelitos y los nombres pueden fallar.'];
+    if (liga && liga.nos_afecta) return ['⚠️', 'A ti te funciona, pero hay bloqueo de LaLiga', 'A gente de ' + afectan.join(', ') + ' puede no cargarle hasta que acabe el partido.'];
+    if (liga && liga.activo) return ['✅', 'Todo funciona', 'Hay bloqueo de LaLiga en curso (' + bloqueando.join(', ') + '), pero de momento no a las direcciones de valpalmas.com.'];
+    return ['✅', 'Todo funciona', servidorBien === null ? 'Desde tu conexión llega bien (no hay datos recientes de GitHub).' : 'Desde tu conexión y desde fuera de España.'];
+  }
+
+  function pintar() {
+    const [icono, titulo, texto] = veredicto();
+    $('#veredicto').replaceChildren(el('span', { className: 'icono', textContent: icono }), el('div', {}, el('b', { textContent: titulo }), el('small', { textContent: texto })));
+
+    $('#tu').replaceChildren(el('h2', { textContent: '1 · Tu conexión' }),
+      el('div', { className: 'sub', textContent: tu ? 'Desde este móvil u ordenador, a las ' + hora(tu.t) + ' (se repite cada 30 s)' : 'Comprobando…' }),
+      ...(tu ? [
+        fila('La web (valpalmas.com)', tu.web ? marca('bien', 'llega') : marca('mal', 'no llega'), tu.web ? tu.webMs + ' ms' : ''),
+        fila('Tablón, cartelitos y base de datos', tu.api ? marca('bien', 'responde') : marca('mal', 'no responde'), tu.api ? tu.apiMs + ' ms' : ''),
+      ] : []));
+
+    const sv = $('#servidor'), lg = $('#laliga'), hi = $('#historial');
+    if (!gh) {
+      const msg = ghError ? 'No se pueden leer las comprobaciones de GitHub ahora mismo.' : 'Cargando…';
+      sv.replaceChildren(el('h2', { textContent: '2 · El servidor' }), el('div', { className: 'sub', textContent: msg }));
+      lg.replaceChildren(el('h2', { textContent: '3 · Bloqueo de LaLiga' }), el('div', { className: 'sub', textContent: msg }));
+      hi.replaceChildren();
+      return;
+    }
+    const viejo = Date.now() - new Date(gh.t) > 45 * 60000;
+    const s = gh.servidor, ok = (x, si, no) => x.ok ? marca('bien', si) : marca('mal', no);
+    sv.replaceChildren(el('h2', { textContent: '2 · El servidor' }),
+      el('div', { className: 'sub', textContent: 'Comprobado desde fuera de España ' + hace(gh.t) + ' (' + hora(gh.t) + ')' + (viejo ? ' · ¡ojo, son datos viejos!' : '') }),
+      fila('Portada de valpalmas.com', ok(s.web, 'bien', 'falla'), s.web.ms + ' ms'),
+      fila('Archivos del juego', ok(s.archivos, 'bien', 'fallan'), s.archivos.ms + ' ms'),
+      fila('API y base de datos', ok(s.api, 'bien', 'falla'), s.api.ms + ' ms'),
+      fila('Dirección de reserva (valpalmas.pages.dev)', ok(s.reserva, 'bien', 'falla'), s.reserva.ms + ' ms'));
+
+    const L = gh.laliga;
+    const filas = Object.entries(L.operadores).map(([k, o]) => fila(OPERADORES[k] || k,
+      !o.ok ? marca('gris', 'sin datos') : o.nuestras.length ? marca('mal', 'bloquea valpalmas.com') : o.bloqueadas ? marca('aviso', 'bloqueo activo') : marca('bien', 'sin bloqueo'),
+      o.ok && o.bloqueadas ? o.bloqueadas + ' direcciones de Cloudflare' : ''));
+    const ips = [...new Set([...(gh.dns.cloudflare || []), ...(gh.dns.google || [])])];
+    lg.replaceChildren(el('h2', { textContent: '3 · Bloqueo de LaLiga' }),
+      el('div', { className: 'sub', textContent: !L.leido ? 'No se han podido leer las listas de hayahora.futbol.' : L.activo
+        ? 'Hay bloqueo en curso. Para la web cuentan sus direcciones: ' + ips.join(', ') + '.'
+        : 'Ahora mismo no hay bloqueos. Direcciones de valpalmas.com: ' + ips.join(', ') + '.' }),
+      ...filas);
+
+    // las últimas 24 h, una casilla por comprobación
+    const h = gh.historial || [];
+    const tira = el('div', { className: 'tira' }, ...h.map((x) => {
+      const clase = !(x.web && x.api) ? 'mal' : x.nos_afecta ? 'aviso' : 'bien';
+      const texto = !(x.web && x.api) ? 'la web fallaba' : x.nos_afecta ? 'bloqueo de LaLiga a valpalmas.com' : x.laliga ? 'bien (había bloqueo, no a nosotros)' : 'bien';
+      return el('i', { className: clase, title: hora(x.t) + ': ' + texto });
+    }));
+    hi.replaceChildren(el('h2', { textContent: 'Últimas 24 horas' }),
+      el('div', { className: 'sub', textContent: h.length + ' comprobaciones desde fuera de España. Pasa el dedo o el ratón por encima para ver la hora.' }),
+      tira,
+      el('div', { className: 'ejes' }, el('span', { textContent: h.length ? hora(h[0].t) : '' }), el('span', { textContent: 'ahora' })),
+      el('div', { className: 'leyenda' },
+        el('span', { textContent: 'funciona', style: '--c: var(--bien)' }),
+        el('span', { textContent: 'bloqueo de LaLiga', style: '--c: var(--aviso)' }),
+        el('span', { textContent: 'web caída', style: '--c: var(--mal)' })));
+  }
+
+  comprobarTu(); setInterval(comprobarTu, 30000);
+  cargarDatos(); setInterval(cargarDatos, 120000);
+</script>
+</body>
+</html>
