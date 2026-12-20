@@ -5,7 +5,9 @@ Tres preguntas, para saber dónde está el fallo cuando la web no carga:
      dirección de reserva valpalmas.pages.dev.
   2. ¿Qué direcciones (IP) da el DNS para valpalmas.com? (Cloudflare 1.1.1.1 y Google 8.8.8.8)
   3. ¿Hay bloqueo de LaLiga? Listas públicas de hayahora.futbol, una por operador.
-La tercera (¿llega tu conexión?) la hace la página de estado en el navegador de quien la abre.
+  4. ¿Le va bien el juego a la gente? Errores del juego y visitas que no llegan a cargar en la última hora
+     (/api/salud-juego, solo números).
+La de «¿llega tu conexión?» la hace la página de estado en el navegador de quien la abre.
 
 Uso: python3 comprobar.py anterior.json estado.json
 """
@@ -63,6 +65,25 @@ def comprobar_servidor():
     return s
 
 
+# Umbrales del juego (con lo visto en diciembre de 2026, lo normal es 0 errores propios y casi nadie sin cargar)
+ERRORES_MAX = 3          # visitas con errores nuestros en la última hora
+SIN_CARGAR_MIN = 3       # visitas que no llegaron a cargar…
+SIN_CARGAR_PARTE = 0.3   # …y que además son al menos esta parte de las de esa hora
+
+
+def comprobar_juego():
+    r = pedir(WEB + '/api/salud-juego')
+    try:
+        d = json.loads(r['cuerpo'])
+        e, c = d['errores'], d['carga']
+    except Exception:
+        return {'leido': False, 'ok': None}
+    errores_mal = e['visitas'] >= ERRORES_MAX
+    carga_mal = c['sinCargar'] >= SIN_CARGAR_MIN and c['sinCargar'] >= SIN_CARGAR_PARTE * max(1, c['visitas'])
+    return {'leido': True, 'ok': not (errores_mal or carga_mal), 'errores': e, 'carga': c,
+            'errores_mal': errores_mal, 'carga_mal': carga_mal}
+
+
 def comprobar_dns():
     dns = {}
     for nombre, url in [('cloudflare', 'https://cloudflare-dns.com/dns-query?name=valpalmas.com&type=A'),
@@ -106,17 +127,20 @@ def main(anterior_ruta, salida):
     servidor = comprobar_servidor()
     dns = comprobar_dns()
     laliga = comprobar_laliga(set().union(*dns.values()))
+    juego = comprobar_juego()
     va = servidor['web']['ok'] and servidor['api']['ok']
     # «caída» solo si falla dos veces seguidas (un tropiezo suelto no avisa)
     fallos = 0 if va else (anterior.get('fallos_seguidos', 0) + 1)
+    fallos_juego = (anterior.get('fallos_juego_seguidos', 0) + 1) if juego['ok'] is False else 0
     historial = (anterior.get('historial') or [])[-(HISTORIAL - 1):] + [{
         't': ahora, 'web': servidor['web']['ok'], 'api': servidor['api']['ok'],
-        'laliga': laliga['activo'], 'nos_afecta': laliga['nos_afecta'], 'ms': servidor['web']['ms'],
+        'laliga': laliga['activo'], 'nos_afecta': laliga['nos_afecta'], 'ms': servidor['web']['ms'], 'juego': juego['ok'],
     }]
-    estado = {'t': ahora, 'servidor': servidor, 'dns': dns, 'laliga': laliga,
-              'fallos_seguidos': fallos, 'caida': fallos >= 2, 'historial': historial}
+    estado = {'t': ahora, 'servidor': servidor, 'dns': dns, 'laliga': laliga, 'juego': juego,
+              'fallos_seguidos': fallos, 'caida': fallos >= 2,
+              'fallos_juego_seguidos': fallos_juego, 'juego_mal': fallos_juego >= 2, 'historial': historial}
     json.dump(estado, open(salida, 'w'), ensure_ascii=False, indent=1)
-    print(json.dumps({k: estado[k] for k in ('t', 'caida', 'fallos_seguidos')}),
+    print(json.dumps({k: estado[k] for k in ('t', 'caida', 'fallos_seguidos', 'juego_mal')}), 'juego:', juego,
           {k: v['ok'] for k, v in servidor.items()}, 'LaLiga:', laliga['activo'], 'nos afecta:', laliga['nos_afecta'], dns)
 
 

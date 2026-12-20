@@ -1,11 +1,11 @@
 # Comprueba valpalmas.com cada 10 minutos desde los servidores de GitHub (fuera de España, así que los
 # bloqueos de LaLiga no le afectan) y guarda el resultado en la rama «estado» (estado.json), que lee
-# la página estado.html. Si la web o la API fallan dos veces seguidas, la tarea termina en error y GitHub
-# avisa por correo o en la app. GitHub puede retrasar las ejecuciones programadas unos minutos.
+# la página estado.html. Si la web o la API fallan dos veces seguidas, o el juego da errores o no carga a
+# la gente dos veces seguidas, la tarea termina en error y GitHub avisa por correo o en la app. GitHub puede retrasar las ejecuciones programadas unos minutos.
 name: Estado de valpalmas.com
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '7-59/10 * * * *'   # a los 7, 17, 27… (en punto GitHub va saturado y se salta ejecuciones)
   workflow_dispatch:
 permissions:
   contents: write
@@ -30,5 +30,5 @@ jobs:
           git init -q -b estado && git add estado.json
           git -c user.name="estado" -c user.email="estado@users.noreply.github.com" commit -qm "estado $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" estado
-      - name: Avisar si la web está caída
-        run: python3 -c "import json,sys; e=json.load(open('estado.json')); print('CAÍDA' if e['caida'] else 'bien'); sys.exit(1 if e['caida'] else 0)"
+      - name: Avisar si la web está caída o el juego da problemas
+        run: python3 -c "import json,sys; e=json.load(open('estado.json')); m=('WEB CAÍDA ' if e['caida'] else '')+('JUEGO CON PROBLEMAS' if e.get('juego_mal') else ''); print(m or 'bien'); sys.exit(1 if m else 0)"

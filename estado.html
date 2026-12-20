@@ -47,6 +47,7 @@
   <div class="caja" id="tu"></div>
   <div class="caja" id="servidor"></div>
   <div class="caja" id="laliga"></div>
+  <div class="caja" id="juego"></div>
   <div class="caja" id="historial"></div>
   <p class="pie">
     Esta página no está en Cloudflare (está en GitHub), así que se abre aunque valpalmas.com no cargue.
@@ -118,6 +119,8 @@
       return ['❌', 'Desde aquí no se llega a valpalmas.com', 'Y no hay datos recientes del servidor para saber si es la web o tu conexión.'];
     }
     if (!tu.api) return ['⚠️', 'La web carga, pero la API no responde', 'Se puede pasear, pero el tablón, los cartelitos y los nombres pueden fallar.'];
+    const juego = gh && !viejo ? gh.juego : null;
+    if (juego && juego.ok === false && gh.juego_mal) return ['⚠️', 'La web responde, pero el juego está dando problemas', 'Mira la sección 4 y la lista de errores en Métricas del admin.'];
     if (liga && liga.nos_afecta) return ['⚠️', 'A ti te funciona, pero hay bloqueo de LaLiga', 'A gente de ' + afectan.join(', ') + ' puede no cargarle hasta que acabe el partido.'];
     if (liga && liga.activo) return ['✅', 'Todo funciona', 'Hay bloqueo de LaLiga en curso (' + bloqueando.join(', ') + '), pero de momento no a las direcciones de valpalmas.com.'];
     return ['✅', 'Todo funciona', servidorBien === null ? 'Desde tu conexión llega bien (no hay datos recientes de GitHub).' : 'Desde tu conexión y desde fuera de España.'];
@@ -134,11 +137,12 @@
         fila('Tablón, cartelitos y base de datos', tu.api ? marca('bien', 'responde') : marca('mal', 'no responde'), tu.api ? tu.apiMs + ' ms' : ''),
       ] : []));
 
-    const sv = $('#servidor'), lg = $('#laliga'), hi = $('#historial');
+    const sv = $('#servidor'), lg = $('#laliga'), hi = $('#historial'), jg = $('#juego');
     if (!gh) {
       const msg = ghError ? 'No se pueden leer las comprobaciones de GitHub ahora mismo.' : 'Cargando…';
       sv.replaceChildren(el('h2', { textContent: '2 · El servidor' }), el('div', { className: 'sub', textContent: msg }));
       lg.replaceChildren(el('h2', { textContent: '3 · Bloqueo de LaLiga' }), el('div', { className: 'sub', textContent: msg }));
+      jg.replaceChildren(el('h2', { textContent: '4 · Al jugar' }), el('div', { className: 'sub', textContent: msg }));
       hi.replaceChildren();
       return;
     }
@@ -162,11 +166,23 @@
         : 'Ahora mismo no hay bloqueos. Direcciones de valpalmas.com: ' + ips.join(', ') + '.' }),
       ...filas);
 
+    // 4 · cómo le va el juego a la gente (lo que mandan los navegadores de los visitantes, última hora)
+    const J = gh.juego;
+    if (!J || !J.leido) {
+      jg.replaceChildren(el('h2', { textContent: '4 · Al jugar' }), el('div', { className: 'sub', textContent: 'No se ha podido leer cómo le va el juego a la gente.' }));
+    } else {
+      const c = J.carga, e = J.errores;
+      jg.replaceChildren(el('h2', { textContent: '4 · Al jugar' }),
+        el('div', { className: 'sub', textContent: 'Lo que dicen los navegadores de quien entra, en la última hora. Los errores que no son nuestros (navegador de Instagram, etc.) no cuentan.' }),
+        fila('Errores del juego', e.visitas ? marca(J.errores_mal ? 'mal' : 'aviso', e.visitas + (e.visitas === 1 ? ' visita' : ' visitas')) : marca('bien', 'ninguno'), ''),
+        fila('Visitas que no llegaron a cargar el pueblo', !c.visitas ? marca('gris', 'nadie ha entrado') : c.sinCargar ? marca(J.carga_mal ? 'mal' : 'aviso', c.sinCargar + ' de ' + c.visitas) : marca('bien', '0 de ' + c.visitas), ''));
+    }
+
     // las últimas 24 h, una casilla por comprobación
     const h = gh.historial || [];
     const tira = el('div', { className: 'tira' }, ...h.map((x) => {
-      const clase = !(x.web && x.api) ? 'mal' : x.nos_afecta ? 'aviso' : 'bien';
-      const texto = !(x.web && x.api) ? 'la web fallaba' : x.nos_afecta ? 'bloqueo de LaLiga a valpalmas.com' : x.laliga ? 'bien (había bloqueo, no a nosotros)' : 'bien';
+      const clase = !(x.web && x.api) ? 'mal' : x.nos_afecta || x.juego === false ? 'aviso' : 'bien';
+      const texto = !(x.web && x.api) ? 'la web fallaba' : x.nos_afecta ? 'bloqueo de LaLiga a valpalmas.com' : x.juego === false ? 'el juego daba problemas' : x.laliga ? 'bien (había bloqueo, no a nosotros)' : 'bien';
       return el('i', { className: clase, title: hora(x.t) + ': ' + texto });
     }));
     hi.replaceChildren(el('h2', { textContent: 'Últimas 24 horas' }),
@@ -175,7 +191,7 @@
       el('div', { className: 'ejes' }, el('span', { textContent: h.length ? hora(h[0].t) : '' }), el('span', { textContent: 'ahora' })),
       el('div', { className: 'leyenda' },
         el('span', { textContent: 'funciona', style: '--c: var(--bien)' }),
-        el('span', { textContent: 'bloqueo de LaLiga', style: '--c: var(--aviso)' }),
+        el('span', { textContent: 'LaLiga o problemas al jugar', style: '--c: var(--aviso)' }),
         el('span', { textContent: 'web caída', style: '--c: var(--mal)' })));
   }
 
