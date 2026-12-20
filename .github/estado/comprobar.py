@@ -17,6 +17,11 @@ RESERVA = 'https://valpalmas.pages.dev'
 OPERADORES = ['movistar', 'vodafone', 'orange', 'digi', 'masmovil']
 AGENTE = 'valpalmas-estado/1.0 (GitHub Actions)'
 HISTORIAL = 144  # 24 h a una comprobación cada 10 min
+# Cloudflare da direcciones distintas según desde dónde se pregunte. Desde GitHub (EE. UU.) salen otras que
+# desde España, así que al DNS de Google se le pide la respuesta para una red española (un bloque genérico de
+# Telefónica) y además se miran siempre las que se han visto desde España (las que bloqueó LaLiga el 19-12-2026).
+RED_ESPANA = '80.58.0.0/24'
+VISTAS_EN_ESPANA = ['188.114.96.5', '188.114.97.5']
 IP = re.compile(r'\b(?:\d{1,3}\.){3}\d{1,3}\b|\b[0-9a-f]{1,4}(?::[0-9a-f]{0,4}){2,7}\b', re.I)
 
 
@@ -61,12 +66,14 @@ def comprobar_servidor():
 def comprobar_dns():
     dns = {}
     for nombre, url in [('cloudflare', 'https://cloudflare-dns.com/dns-query?name=valpalmas.com&type=A'),
-                        ('google', 'https://dns.google/resolve?name=valpalmas.com&type=A')]:
+                        ('google', 'https://dns.google/resolve?name=valpalmas.com&type=A'),
+                        ('google_espana', 'https://dns.google/resolve?name=valpalmas.com&type=A&edns_client_subnet=' + RED_ESPANA)]:
         r = pedir(url, {'Accept': 'application/dns-json'})
         try:
             dns[nombre] = sorted(a['data'] for a in json.loads(r['cuerpo']).get('Answer', []) if a.get('type') == 1)
         except Exception:
             dns[nombre] = []
+    dns['vistas_en_espana'] = VISTAS_EN_ESPANA
     return dns
 
 
@@ -98,7 +105,7 @@ def main(anterior_ruta, salida):
     ahora = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     servidor = comprobar_servidor()
     dns = comprobar_dns()
-    laliga = comprobar_laliga(set(dns.get('cloudflare', [])) | set(dns.get('google', [])))
+    laliga = comprobar_laliga(set().union(*dns.values()))
     va = servidor['web']['ok'] and servidor['api']['ok']
     # «caída» solo si falla dos veces seguidas (un tropiezo suelto no avisa)
     fallos = 0 if va else (anterior.get('fallos_seguidos', 0) + 1)

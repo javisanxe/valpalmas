@@ -155,7 +155,7 @@
     const filas = Object.entries(L.operadores).map(([k, o]) => fila(OPERADORES[k] || k,
       !o.ok ? marca('gris', 'sin datos') : o.nuestras.length ? marca('mal', 'bloquea valpalmas.com') : o.bloqueadas ? marca('aviso', 'bloqueo activo') : marca('bien', 'sin bloqueo'),
       o.ok && o.bloqueadas ? o.bloqueadas + ' direcciones de Cloudflare' : ''));
-    const ips = [...new Set([...(gh.dns.cloudflare || []), ...(gh.dns.google || [])])];
+    const ips = [...new Set(Object.values(gh.dns || {}).flat())];
     lg.replaceChildren(el('h2', { textContent: '3 · Bloqueo de LaLiga' }),
       el('div', { className: 'sub', textContent: !L.leido ? 'No se han podido leer las listas de hayahora.futbol.' : L.activo
         ? 'Hay bloqueo en curso. Para la web cuentan sus direcciones: ' + ips.join(', ') + '.'
