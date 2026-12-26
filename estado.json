@@ -1,0 +1,356 @@
+{
+ "t": "2026-12-26T20:25:50Z",
+ "servidor": {
+  "web": {
+   "ok": true,
+   "codigo": 200,
+   "ms": 241
+  },
+  "archivos": {
+   "ok": true,
+   "codigo": 200,
+   "ms": 50
+  },
+  "api": {
+   "ok": true,
+   "codigo": 200,
+   "ms": 302,
+   "bd": "ok"
+  },
+  "reserva": {
+   "ok": true,
+   "codigo": 200,
+   "ms": 94
+  }
+ },
+ "dns": {
+  "cloudflare": [
+   "104.21.55.215",
+   "172.67.173.110"
+  ],
+  "google": [
+   "104.21.55.215",
+   "172.67.173.110"
+  ],
+  "google_espana": [
+   "104.21.55.215",
+   "172.67.173.110"
+  ],
+  "vistas_en_espana": [
+   "188.114.96.5",
+   "188.114.97.5"
+  ]
+ },
+ "laliga": {
+  "leido": true,
+  "activo": false,
+  "nos_afecta": false,
+  "fuente_actualizada": "Sat, 26 Dec 2026 20:24:37 GMT",
+  "operadores": {
+   "movistar": {
+    "ok": true,
+    "bloqueadas": 0,
+    "nuestras": []
+   },
+   "vodafone": {
+    "ok": true,
+    "bloqueadas": 0,
+    "nuestras": []
+   },
+   "orange": {
+    "ok": true,
+    "bloqueadas": 0,
+    "nuestras": []
+   },
+   "digi": {
+    "ok": true,
+    "bloqueadas": 0,
+    "nuestras": []
+   },
+   "masmovil": {
+    "ok": true,
+    "bloqueadas": 0,
+    "nuestras": []
+   }
+  }
+ },
+ "juego": {
+  "leido": true,
+  "ok": true,
+  "errores": {
+   "visitas": 0,
+   "veces": 0
+  },
+  "carga": {
+   "visitas": 5,
+   "sinCargar": 0
+  },
+  "errores_mal": false,
+  "carga_mal": false
+ },
+ "fallos_seguidos": 0,
+ "caida": false,
+ "fallos_juego_seguidos": 0,
+ "juego_mal": false,
+ "historial": [
+  {
+   "t": "2026-12-20T15:10:45Z",
+   "web": true,
+   "api": true,
+   "laliga": true,
+   "nos_afecta": false,
+   "ms": 188
+  },
+  {
+   "t": "2026-12-20T15:13:09Z",
+   "web": true,
+   "api": true,
+   "laliga": true,
+   "nos_afecta": true,
+   "ms": 179
+  },
+  {
+   "t": "2026-12-20T15:55:34Z",
+   "web": true,
+   "api": true,
+   "laliga": true,
+   "nos_afecta": true,
+   "ms": 372,
+   "juego": true
+  },
+  {
+   "t": "2026-12-20T19:50:09Z",
+   "web": true,
+   "api": true,
+   "laliga": true,
+   "nos_afecta": true,
+   "ms": 347,
+   "juego": true
+  },
+  {
+   "t": "2026-12-20T22:57:58Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 186,
+   "juego": true
+  },
+  {
+   "t": "2026-12-21T01:58:21Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 171,
+   "juego": true
+  },
+  {
+   "t": "2026-12-21T08:45:21Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 120,
+   "juego": true
+  },
+  {
+   "t": "2026-12-21T18:16:20Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 313,
+   "juego": true
+  },
+  {
+   "t": "2026-12-22T00:48:40Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 125,
+   "juego": true
+  },
+  {
+   "t": "2026-12-22T07:11:57Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 243,
+   "juego": true
+  },
+  {
+   "t": "2026-12-22T15:01:35Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 286,
+   "juego": true
+  },
+  {
+   "t": "2026-12-22T20:47:43Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 257,
+   "juego": true
+  },
+  {
+   "t": "2026-12-23T00:54:21Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 97,
+   "juego": true
+  },
+  {
+   "t": "2026-12-23T06:52:13Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 125,
+   "juego": true
+  },
+  {
+   "t": "2026-12-23T14:31:19Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 207,
+   "juego": true
+  },
+  {
+   "t": "2026-12-23T20:09:16Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 210,
+   "juego": true
+  },
+  {
+   "t": "2026-12-24T00:24:52Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 133,
+   "juego": true
+  },
+  {
+   "t": "2026-12-24T06:33:23Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 132,
+   "juego": true
+  },
+  {
+   "t": "2026-12-24T14:18:52Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 420,
+   "juego": true
+  },
+  {
+   "t": "2026-12-24T20:05:19Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 160,
+   "juego": true
+  },
+  {
+   "t": "2026-12-25T00:08:05Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 182,
+   "juego": true
+  },
+  {
+   "t": "2026-12-25T06:06:52Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 184,
+   "juego": true
+  },
+  {
+   "t": "2026-12-25T13:37:01Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 273,
+   "juego": true
+  },
+  {
+   "t": "2026-12-25T19:27:43Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 139,
+   "juego": true
+  },
+  {
+   "t": "2026-12-25T23:32:40Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 271,
+   "juego": true
+  },
+  {
+   "t": "2026-12-26T03:19:52Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 189,
+   "juego": true
+  },
+  {
+   "t": "2026-12-26T10:25:41Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 91,
+   "juego": true
+  },
+  {
+   "t": "2026-12-26T16:35:31Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 154,
+   "juego": true
+  },
+  {
+   "t": "2026-12-26T20:25:50Z",
+   "web": true,
+   "api": true,
+   "laliga": false,
+   "nos_afecta": false,
+   "ms": 241,
+   "juego": true
+  }
+ ]
+}
